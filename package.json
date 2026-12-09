@@ -1,0 +1,23 @@
+{
+  "name": "aexeyt",
+  "productName": "AEXEYT",
+  "version": "1.0.0",
+  "description": "AEXEYT - DJ decks, drum pads and library",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.aexeyt.desktop",
+    "productName": "AEXEYT",
+    "files": ["main.js", "www/**/*", "build/icon.png"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": { "target": "portable", "icon": "build/icon.png" },
+    "portable": { "artifactName": "AEXEYT.exe" }
+  }
+}
