@@ -259,11 +259,23 @@ class Deck{
  /* ----- mixer-side bits ----- */
  eq(){const k=this.kill,v=this.ev;this.low.gain.value=k.low?-70:v.low;this.mid.gain.value=k.mid?-70:v.mid;this.high.gain.value=k.high?-70:v.high}
  setFilter(v){const t=AC.currentTime;this.lpf.frequency.setTargetAtTime(v<0?22000*Math.pow(100/22000,-v):22000,t,.02);this.hpf.frequency.setTargetAtTime(v>0?10*Math.pow(800,v):10,t,.02)}
- voxInit(){const c=AC,sp=c.createChannelSplitter(2),g=(v)=>{const x=c.createGain();x.gain.value=v;return x},gl=g(1),gr=g(-1),m1=c.createChannelMerger(2),hl=g(.5),hr=g(.5),m2=c.createChannelMerger(2),hp=c.createBiquadFilter(),lo=c.createBiquadFilter();
-  sp.connect(gl,0);sp.connect(gr,1);gl.connect(m1,0,0);gl.connect(m1,0,1);gr.connect(m1,0,0);gr.connect(m1,0,1);m1.connect(this.vCut);this.vCut.connect(this.vOut);
-  sp.connect(hl,0);sp.connect(hr,1);hl.connect(m2,0,0);hl.connect(m2,0,1);hr.connect(m2,0,0);hr.connect(m2,0,1);hp.type='highpass';hp.frequency.value=180;lo.type='lowpass';lo.frequency.value=5000;m2.connect(hp);hp.connect(lo);lo.connect(this.vOnly);this.vOnly.connect(this.vOut);this.vx=sp}
- setVox(m){if(!this.vx)this.voxInit();this.vox=m;this.vN.gain.value=m?0:1;this.vCut.gain.value=m==1?1:0;this.vOnly.gain.value=m==2?1:0;
-  try{this.inp.disconnect(this.vx)}catch(e){}if(m)this.inp.connect(this.vx);this.q('vcut').classList.toggle('on',m==1);this.q('vonly').classList.toggle('on',m==2)}
+ voxInit(){const c=AC,g=v=>{const x=c.createGain();x.gain.value=v;return x},bq=(t,f,q,gn=0)=>{const x=c.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q===undefined?-3.0103:q;x.gain.value=gn;return x},
+  sp=c.createChannelSplitter(2),m1=c.createChannelMerger(2),m2=c.createChannelMerger(2),vx=g(1),sg=g(1.4),og=g(1.6),both=(n,m)=>{n.connect(m,0,0);n.connect(m,0,1)};
+  vx.connect(sp);
+  /* VOCAL CUT (instrumental): side signal (L-R) above 150 Hz + untouched stereo bass below 150 Hz (24 dB/oct crossover) */
+  const gl=g(1),gr=g(-1),h1=bq('highpass',150),h2=bq('highpass',150),l1=bq('lowpass',150),l2=bq('lowpass',150);
+  sp.connect(gl,0);sp.connect(gr,1);both(gl,m1);both(gr,m1);m1.connect(h1);h1.connect(h2);h2.connect(sg);sg.connect(this.vCut);
+  vx.connect(l1);l1.connect(l2);l2.connect(this.vCut);this.vCut.connect(this.vOut);
+  /* mono files have no side signal: fall back to scooping the vocal range (bass stays) */
+  const n1=bq('peaking',1100,.5,-12),n2=bq('peaking',2800,.7,-8);this.vMono=g(0);vx.connect(n1);n1.connect(n2);n2.connect(this.vMono);this.vMono.connect(this.vOut);
+  /* VOCAL ONLY: centre (L+R)/2, band-limited to the voice range, mud cut + presence boost */
+  const hl=g(.5),hr=g(.5),a=bq('highpass',160),b=bq('highpass',160),mud=bq('peaking',320,1,-4),pr=bq('peaking',3000,1,4),lo=bq('lowpass',7000);
+  sp.connect(hl,0);sp.connect(hr,1);both(hl,m2);both(hr,m2);m2.connect(a);a.connect(b);b.connect(mud);mud.connect(pr);pr.connect(lo);lo.connect(og);og.connect(this.vOnly);this.vOnly.connect(this.vOut);
+  this.vx=vx}
+ setVox(m){if(!this.vx)this.voxInit();this.vox=m;const t=AC.currentTime,r=(n,v)=>n.gain.setTargetAtTime(v,t,.015),mono=!!(this.buf&&this.buf.numberOfChannels==1);
+  r(this.vN,m?0:1);r(this.vCut,m==1&&!mono?1:0);r(this.vMono,m==1&&mono?1:0);r(this.vOnly,m==2?1:0);
+  clearTimeout(this._vt);if(m)this.inp.connect(this.vx);else this._vt=setTimeout(()=>{try{this.inp.disconnect(this.vx)}catch(e){}},150);
+  this.q('vcut').classList.toggle('on',m==1);this.q('vonly').classList.toggle('on',m==2)}
  /* ----- fx rack ----- */
  fxStart(){const t=this.q('fxt').value,bt=+this.q('fxb').value,w=this.q('fxw').value/100,beat=60/((this.bpm||120)*this.rate)*bt,c=AC;
   if(t=='Roll'){if(!this.buf){this.q('fxon').classList.remove('on');return}const p0=this.pos();this.roll={p0,t0:c.currentTime};this.fx={t,N:[],wet:null};this.setLoopRange(p0,Math.min(p0+beat,this.buf.duration-.01),p0);return}
