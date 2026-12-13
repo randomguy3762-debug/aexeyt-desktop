@@ -195,9 +195,28 @@ body.theme-pro{--bg:#050506;--card:#0e0e10;--card2:#1b1b1e;--ln:#2a2a2e;--tx:#e8
 .theme-pro .dp.hit{background:var(--ac);box-shadow:0 0 28px #ff8a00bb,0 3px 0 #000}
 .theme-pro .mb{background:linear-gradient(#1b1b1e,#0c0c0d);border:1px solid #000}.theme-pro #toast{background:#000;border:1px solid #2a2a2e;color:#ffb21a}
 .theme-pro .cv{border-radius:4px}.theme-pro .ti,.theme-pro #lq,.theme-pro #mi{background:#050506;border:1px solid #000;box-shadow:inset 0 2px 6px #000,0 1px 0 #ffffff14;border-radius:4px}
+/* ---------- phone / small screens (APK) ---------- */
+#themebtn{flex:none;white-space:nowrap}
+@media(max-width:600px){
+ #themebtn .tl{display:none}
+ #themebtn{padding:8px 8px!important;font-size:10px!important}
+ header{gap:5px;padding:8px}
+ header b{letter-spacing:.1em;font-size:14px}
+ .tabs button{padding:8px 7px}
+ #hrec{padding:9px 10px}
+ #app{grid-template-columns:minmax(0,1fr)}
+ .theme-pro .top{padding:8px 9px;gap:6px}
+ .theme-pro .top [data-k=bpm],.theme-pro .top [data-k=time]{font-size:14px;letter-spacing:0;white-space:nowrap}
+ .theme-pro .top .mut{letter-spacing:.05em}
+ .theme-pro .deck,.theme-pro #mix{padding:20px 12px}
+ .theme-pro .main{grid-template-columns:1fr 64px;gap:14px 10px}
+ .theme-pro button{letter-spacing:.04em}
+ .theme-pro .row{gap:5px}
+}
+@media(max-width:380px){header b{display:none}}
 </style></head><body>
 <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#fb7a3c"/></linearGradient></defs><rect width="1024" height="1024" rx="230" fill="#0b0d12"/><circle cx="512" cy="512" r="330" fill="none" stroke="url(#hg)" stroke-width="72"/><circle cx="512" cy="512" r="275" fill="none" stroke="#ffffff1c" stroke-width="6"/><path d="M360 690L512 340L664 690M415 575H609" fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<b>AEXEYT</b><div class="tabs"><button class="on" data-v="dj">DJ</button><button data-v="p">PADS</button><button data-v="l">LIBRARY</button></div><button id="themebtn" class="sm" title="Switch theme (Alt+T)">THEME: CLASSIC</button><button id="hrec" title="Record the master mix">● REC</button></header>
+<b>AEXEYT</b><div class="tabs"><button class="on" data-v="dj">DJ</button><button data-v="p">PADS</button><button data-v="l">LIBRARY</button></div><button id="themebtn" class="sm" title="Switch theme (Alt+T)"><span class="tl">THEME: </span><span id="tn">CLASSIC</span></button><button id="hrec" title="Record the master mix">● REC</button></header>
 <section id="vDJ"><div id="app"><div class="deck A" id="deckA"></div><div id="mix"></div><div class="deck B" id="deckB"></div></div>
 <div id="wstrip"><div id="wz"><button id="zo" title="Zoom out">−</button><button id="zi" title="Zoom in">＋</button></div><canvas id="wsA"></canvas><canvas id="wsB"></canvas></div></section>
 <section id="vP" hidden><div class="r"><select id="psel"></select><button id="prn" class="ed sm" aria-label="Rename preset">✎</button><button id="pdl" class="ed sm" aria-label="Delete preset">🗑</button></div>
@@ -507,7 +526,7 @@ function strip(L){const d=decks[L],el=document.createElement('div');el.className
  devs();if(navigator.mediaDevices)navigator.mediaDevices.ondevicechange=devs;
  $('hps').onchange=async()=>{const h=$('hps');if(!h.value){try{hpV.disconnect(hpD)}catch(e){}hpEl.pause();return}try{await hpEl.setSinkId(h.value);hpV.connect(hpD);await hpEl.play()}catch(e){alert('Could not open that output: '+e.message)}};
  /* recording */
- let R=null,tm=null;const save=(blob,ext)=>{const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(blob);a.download='AEXEYT-mix-'+d.toISOString().slice(0,16).replace(/[:T]/g,'-')+'.'+ext;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+ let R=null,tm=null;const save=(blob,ext)=>{if(window.nativeSave)return window.nativeSave(blob,ext);const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(blob);a.download='AEXEYT-mix-'+d.toISOString().slice(0,16).replace(/[:T]/g,'-')+'.'+ext;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
  $('recb').onclick=async()=>{const b=$('recb');
   if(R){clearInterval(tm);const r=R;R=null;b.classList.remove('on');b.textContent='● REC';
    if(r.fmt=='webm'){r.mr.onstop=()=>{mOut.disconnect(r.dest);save(new Blob(r.ch,{type:'audio/webm'}),'webm')};r.mr.stop()}
@@ -703,7 +722,7 @@ function pickStems(list){const files=[...list].filter(f=>AUD.test(f.name));if(!f
  const open=(d,l)=>stemUI(l.sort((a,b)=>a.name.localeCompare(b.name)),d.split('/').pop()||'Stems');
  if(g.size==1)return open(...[...g][0]);
  sheet('Choose a folder',b=>[...g].sort().forEach(([d,l])=>act(b,'📁 '+(d.split('/').pop()||'files')+'  ('+l.length+' files)',()=>open(d,l))))}
-$('lstem').onclick=()=>sheet('Load stems',b=>{act(b,'📁 Pick a folder',()=>{SH.hidden=true;$('sdir').value='';$('sdir').click()});act(b,'🎵 Pick files (select several)',()=>{SH.hidden=true;$('sfil').value='';$('sfil').click()})});
+$('lstem').onclick=()=>sheet('Load stems',b=>{if(!window.IS_APP)act(b,'📁 Pick a folder',()=>{SH.hidden=true;$('sdir').value='';$('sdir').click()});act(b,'🎵 Pick files (select several)',()=>{SH.hidden=true;$('sfil').value='';$('sfil').click()})});
 $('sdir').onchange=e=>pickStems(e.target.files);$('sfil').onchange=e=>pickStems(e.target.files);
 
 /* ---- pro theme helpers (safe to drop together with the CSS block) ---- */
@@ -715,10 +734,23 @@ $('sdir').onchange=e=>pickStems(e.target.files);$('sfil').onchange=e=>pickStems(
   new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['style']});sync()}
  document.querySelectorAll('[data-s=pfl],#limb,#xfc,#amb').forEach(b=>b.classList.add('tg'));
  const btn=document.getElementById('themebtn'),KEY='aexeytTheme';
- const set=on=>{apply(on);btn.textContent='THEME: '+(on?'PRO':'CLASSIC');btn.classList.toggle('on',on);try{localStorage[KEY]=on?'pro':'classic'}catch(e){};dispatchEvent(new Event('resize'))};
+ const set=on=>{apply(on);document.getElementById('tn').textContent=on?'PRO':'CLASSIC';btn.classList.toggle('on',on);try{localStorage[KEY]=on?'pro':'classic'}catch(e){};dispatchEvent(new Event('resize'))};
  btn.onclick=()=>set(!document.body.classList.contains('theme-pro'));
  let saved='classic';try{saved=localStorage[KEY]||'classic'}catch(e){}
  set(saved==='pro');
  addEventListener('keydown',e=>{if(e.altKey&&e.key.toLowerCase()=='t'){e.preventDefault();set(!document.body.classList.contains('theme-pro'))}});   /* Alt+T = compare with the classic look */
+})();
+
+/* ---- Android app (Capacitor) helpers: do nothing in the desktop app / browser ---- */
+(function(){const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
+ window.IS_APP=true;
+ const P=n=>C.Plugins&&C.Plugins[n]||C.registerPlugin(n);
+ /* WebViews can't download blob links: write the recording to the app cache and open Android's share sheet (Save to Files, Drive, ...) */
+ window.nativeSave=async(blob,ext)=>{try{
+  const name='AEXEYT-mix-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.'+ext;
+  const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
+  const f=await P('Filesystem').writeFile({path:name,data:b64,directory:'CACHE'});
+  await P('Share').share({title:name,url:f.uri,dialogTitle:'Save your mix'});
+ }catch(e){const m=String(e&&e.message||e);if(!/cancel|dismiss/i.test(m))alert('Could not save the recording: '+m)}};
 })();
 </script></body></html>

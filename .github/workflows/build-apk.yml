@@ -1,0 +1,66 @@
+name: Build AEXEYT APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # the Android project is generated fresh each run from ../www, so the desktop files are never touched
+      - name: Generate Android project
+        working-directory: mobile
+        run: |
+          rm -rf www android
+          cp -r ../www www
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply AEXEYT icons + activity
+        run: cp -r mobile/overlay/. mobile/android/app/src/main/
+
+      - name: Dark launch screen (cosmetic)
+        continue-on-error: true
+        run: |
+          pip install pillow
+          python mobile/tools/dark_splash.py mobile/android/app/src/main/res build/icon.png
+
+      # same signing key every build -> new APKs install over the old one and keep your songs
+      - name: Use fixed signing key
+        run: |
+          mkdir -p ~/.android
+          cp mobile/debug.keystore ~/.android/debug.keystore
+
+      - name: Build APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Collect APK
+        run: cp mobile/android/app/build/outputs/apk/debug/app-debug.apk AEXEYT.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AEXEYT-apk
+          path: AEXEYT.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-android
+          name: AEXEYT for Android
+          files: AEXEYT.apk
