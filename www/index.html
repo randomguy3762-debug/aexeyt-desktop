@@ -86,6 +86,9 @@ select{background:var(--c2);color:var(--tx);border:1px solid var(--ln);border-ra
 #wstrip canvas{width:100%;height:72px;margin:0;border-radius:8px}#wstrip:after{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:2px;background:#fffa;pointer-events:none}
 @media(max-height:860px){#wstrip canvas{height:54px}}
 #wz{position:absolute;right:10px;top:8px;display:flex;gap:4px;z-index:4}#wz button{padding:2px 9px;border-radius:8px;font-size:15px;background:#0d1017cc}
+.stp{display:flex;align-items:center;gap:8px;margin:2px 0 6px}.stb{display:flex;gap:6px;flex-wrap:wrap;flex:1}.stb .sm{border:1px solid var(--sc);color:var(--sc);background:transparent;padding:6px 10px}.stb .sm.on{background:var(--sc);color:#05080c}
+.stv{width:92%;font-size:11px;color:var(--mut)}.stv summary{cursor:pointer;padding:7px;background:#161b25;border:1px solid var(--ln);border-radius:9px;text-align:center;list-style:none;font-weight:700;color:var(--tx)}.stv summary::-webkit-details-marker{display:none}
+.stvl{display:flex;flex-direction:column;gap:6px;padding:8px 2px 2px}.stvl label{display:flex;align-items:center;gap:5px}.stvl span{width:54px;color:var(--sc);font-weight:700;font-size:10px}.stvl input{flex:1;min-width:0;accent-color:var(--sc)}.stvl em{width:34px;font-style:normal;text-align:right}
 </style></head><body>
 <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#fb7a3c"/></linearGradient></defs><rect width="1024" height="1024" rx="230" fill="#0b0d12"/><circle cx="512" cy="512" r="330" fill="none" stroke="url(#hg)" stroke-width="72"/><circle cx="512" cy="512" r="275" fill="none" stroke="#ffffff1c" stroke-width="6"/><path d="M360 690L512 340L664 690M415 575H609" fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <b>AEXEYT</b><div class="tabs"><button class="on" data-v="dj">DJ</button><button data-v="p">PADS</button><button data-v="l">LIBRARY</button></div><button id="hrec" title="Record the master mix">● REC</button></header>
@@ -97,9 +100,9 @@ select{background:var(--c2);color:var(--tx);border:1px solid var(--ln);border-ra
 <div class="r"><span class="mut">Pad volume</span><input id="pvol" type="range" min="0" max="100" value="90"></div>
 <div id="grid"></div>
 <div id="pf"><button class="ov" id="pp">▶</button><button class="ov" id="rs">⏮</button><button id="song">♪ Add backing track</button><button id="loop"><i></i>LOOP</button></div></section>
-<section id="vL" hidden><div class="r"><input id="lq" placeholder="Search songs"><button id="limp">＋ Import</button></div>
+<section id="vL" hidden><div class="r"><input id="lq" placeholder="Search songs"><button id="limp">＋ Import</button><button id="lstem" title="Load a folder of stems onto a deck">📁 Stems</button></div>
 <div id="chips"></div><div id="lpl" class="r" hidden><span id="lpn" class="mut"></span><button id="lrn">✎ Rename</button><button id="ldl">🗑 Delete</button></div><div id="lrows"></div></section>
-<div id="sh" hidden></div><div id="toast" hidden></div><input type="file" id="lfile" accept="audio/*" multiple hidden><input type="file" id="ci" accept="image/*" hidden>
+<div id="sh" hidden></div><div id="toast" hidden></div><input type="file" id="sdir" webkitdirectory multiple hidden><input type="file" id="sfil" accept="audio/*" multiple hidden><input type="file" id="lfile" accept="audio/*" multiple hidden><input type="file" id="ci" accept="image/*" hidden>
 <div id="md" hidden><div class="mb"><b id="mt"></b><input id="mi"><div class="r"><button id="mc">Cancel</button><button id="mo" class="on">OK</button></div></div></div>
 <input type="file" id="fp" accept="audio/*" hidden><input type="file" id="fs" accept="audio/*" hidden>
 <script>
@@ -168,6 +171,7 @@ function knob(label,min,max,val,cb,def=val){const d=document.createElement('div'
 const sb=(k,t)=>`<button class=sm data-k=${k}>${t}</button>`;
 const tpl=L=>`<div class="top"><span><b class=bd>${L}</b><em data-k=title class=mut>Load from Library</em></span><span data-k=key class=kyb>—</span><span data-k=bpm>— BPM</span><span data-k=time>0:00</span></div>
 <canvas data-k=wave></canvas>
+<div class=stp data-k=stempanel hidden><span class=mut style="font-size:11px">STEMS</span><span class=stb data-k=stbtns></span>${sb('stfull','ALL')}</div>
 <div class=main><div class=plat data-k=plat><i></i></div>
  <div class=col><button data-k=cue>CUE</button><button data-k=play>▶ PLAY</button><button data-k=sync>SYNC</button></div>
  <div class=tempo>${sb('range','±16%')}<input class=v type=range min=-16 max=16 step=.1 value=0 data-k=tempo><span data-k=pct>0.0%</span><div class=row2>${sb('bm','BEND −')}${sb('bp','BEND +')}</div>${sb('klock','🔑 KEY')}</div></div>
@@ -224,17 +228,18 @@ class Deck{
  }
  /* ----- transport ----- */
  pos(){if(!this.buf)return 0;if(!this.playing)return this.off;let p=this.off+(AC.currentTime-this.t0)*this.rate;
-  if(this.loop&&p>=this.loop[1]){const l=this.loop[1]-this.loop[0];p=this.loop[0]+(p-this.loop[0])%l}return Math.min(p,this.buf.duration)}
- _stop(){if(this.src){const s=this.src;this.src=null;s.onended=null;try{s.stop()}catch(e){}}}
- _start(at){this._stop();const s=AC.createBufferSource();s.buffer=this.buf;s.playbackRate.value=this.rate;
-  if(this.loop){s.loop=true;s.loopStart=this.loop[0];s.loopEnd=this.loop[1]}
-  s.connect(this.inp);s.onended=()=>{if(this.src===s){this.playing=false;this.off=0;this.src=null}};
-  s.start(0,at);this.src=s;this.off=at;this.t0=AC.currentTime;this.playing=true;this.ld=0}
+  if(this.loop&&p>=this.loop[1]){const l=this.loop[1]-this.loop[0];p=this.loop[0]+(p-this.loop[0])%l}return Math.max(0,Math.min(p,this.buf.duration))}
+ _stop(){const l=this.srcs||[];this.srcs=[];this.src=null;l.forEach(s=>{s.onended=null;try{s.stop()}catch(e){}})}
+ _start(at){this._stop();const w=this.stems?AC.currentTime+.03:0,mk=(buf,dst)=>{const s=AC.createBufferSource();s.buffer=buf;s.playbackRate.value=this.rate;
+   if(this.loop){s.loop=true;s.loopStart=this.loop[0];s.loopEnd=this.loop[1]}s.connect(dst);s.start(w,at);return s};
+  const list=this.stems?this.stems.map(t=>mk(t.buf,t.g)):[mk(this.buf,this.inp)],s=list[0];   /* stems all start on the same audio-clock time */
+  s.onended=()=>{if(this.src===s){this.playing=false;this.off=0;this.src=null;this.srcs=[]}};
+  this.srcs=list;this.src=s;this.off=at;this.t0=w||AC.currentTime;this.playing=true;this.ld=0}
  toggle(){if(!this.buf)return;AC.resume();if(this.playing){this.off=this.pos();this._stop();this.playing=false}else this._start(this.off>=this.buf.duration-.1?0:this.off);this.ld=0}
  seek(t){if(!this.buf)return;t=clamp(t,0,this.buf.duration-.05);this.playing?this._start(t):this.off=t;this.ld=0}
  cue(){if(!this.buf)return;if(this.playing){this._stop();this.playing=false;this.off=this.cuePt}else if(Math.abs(this.off-this.cuePt)>.05)this.cuePt=this.snap(this.off);else{AC.resume();this._start(this.cuePt)}this.ld=0}
  snap(t){if(!this.quant||!this.bpm)return t;const p=60/this.bpm;return Math.max(0,this.phase+Math.round((t-this.phase)/p)*p)}
- applyRate(){const r=this.base*(1+this.bend);if(this.playing){this.off=this.pos();this.t0=AC.currentTime}this.rate=r;if(this.src)this.src.playbackRate.value=r;
+ applyRate(){const r=this.base*(1+this.bend);if(this.playing){this.off=this.pos();this.t0=AC.currentTime}this.rate=r;(this.srcs||[]).forEach(s=>s.playbackRate.value=r);
   const p=(this.base-1)*100,t=this.q('tempo'),R=Math.max(this.range,Math.ceil(Math.abs(p)));t.min=-R;t.max=R;t.value=p;
   this.q('pct').textContent=(p>=0?'+':'')+p.toFixed(1)+'%';this.q('range').textContent='±'+this.range+'%';if(this.keylock)this.updPitch();this.ld=0}
  sync(){const o=decks[this.L=='A'?'B':'A'];if(!o.bpm||!this.bpm)return;this.base=clamp(o.bpm*o.rate/this.bpm,.5,2);this.applyRate();
@@ -292,9 +297,31 @@ class Deck{
   setTimeout(()=>f.wet.gain.setTargetAtTime(0,AC.currentTime,.4),f.t=='Reverb'?1500:2500);
   setTimeout(()=>{f.N.forEach(n=>{try{n.disconnect()}catch(e){}});if(f.osc){try{f.osc.stop()}catch(e){}f.osc.disconnect()}},5500)}
  /* ----- load ----- */
+ /* ----- stems: several files played together, each with its own mute / solo ----- */
+ clearStems(){if(this.stems)this.stems.forEach(s=>{try{s.g.disconnect()}catch(e){}});this.stems=null;const p=this.q('stempanel');if(p)p.hidden=true;const d=document.querySelector('.strip.'+this.L+' .stv');if(d){d.hidden=true;d.open=false}}
+ async loadStems(list,title,meta={}){this.q('title').textContent='Loading stems…';AC.resume();this.clearStems();
+  const bufs=await Promise.all(list.map(async s=>AC.decodeAudioData(await s.blob.arrayBuffer())));
+  const len=Math.max(...bufs.map(b=>b.length)),mix=AC.createBuffer(2,len,bufs[0].sampleRate);   /* summed copy: waveform, BPM, key, scratching */
+  for(let c=0;c<2;c++){const d=mix.getChannelData(c);for(const b of bufs){const x=b.getChannelData(Math.min(c,b.numberOfChannels-1));for(let i=0;i<x.length;i++)d[i]+=x[i]}}
+  await this.finishLoad(mix,title,{...meta,title});const seen={};
+  this.stems=list.map((s,i)=>{const g=AC.createGain();g.connect(this.inp);seen[s.role]=(seen[s.role]||0)+1;return{role:s.role,label:s.role.toUpperCase()+(seen[s.role]>1?' '+seen[s.role]:''),buf:bufs[i],g,on:true,vol:1}});
+  this.drawStems()}
+ drawStems(){const w=this.q('stbtns'),col={vocals:'#f472b6',drums:'#fbbf24',bass:'#34d399',other:'#a78bfa',instrumental:'#60a5fa',guitar:'#fb923c',piano:'#2dd4bf'};w.innerHTML='';this.q('stempanel').hidden=false;
+  const apply=()=>this.stems.forEach(s=>{s.g.gain.setTargetAtTime(s.on?s.vol:0,AC.currentTime,.01);s.btn.classList.toggle('on',s.on)});
+  this.stems.forEach(s=>{const b=s.btn=document.createElement('button');b.className='sm on';b.textContent=s.label;b.style.setProperty('--sc',col[s.role]||'#94a3b8');b.title='Tap: mute / unmute  ·  Hold or right-click: solo';
+   let lt,long=false;const solo=()=>{long=true;const only=s.on&&this.stems.every(o=>o===s||!o.on);this.stems.forEach(o=>o.on=only?true:o===s);apply()};
+   b.onpointerdown=()=>{long=false;clearTimeout(lt);lt=setTimeout(solo,450)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(lt);
+   b.onclick=()=>{if(long){long=false;return}s.on=!s.on;apply()};b.oncontextmenu=e=>{e.preventDefault();solo()};w.appendChild(b)});
+  this.q('stfull').onclick=()=>{this.stems.forEach(o=>o.on=true);apply()};
+  const pn=document.querySelector('.strip.'+this.L+' .stvl'),dt=pn&&pn.parentElement;   /* mixer dropdown: one volume slider per stem */
+  if(pn){pn.innerHTML='';this.stems.forEach(s=>{const l=document.createElement('label'),n=document.createElement('span'),i=document.createElement('input'),v=document.createElement('em');
+    l.style.setProperty('--sc',col[s.role]||'#94a3b8');n.textContent=s.label;i.type='range';i.min=0;i.max=150;i.value=Math.round(s.vol*100);v.textContent=i.value+'%';
+    i.oninput=()=>{s.vol=i.value/100;v.textContent=i.value+'%';apply()};i.ondblclick=()=>{i.value=100;i.oninput()};l.append(n,i,v);pn.appendChild(l)});dt.hidden=false}
+  apply()}
  async load(url,name,meta={}){
   this.q('title').textContent='Loading…';AC.resume();
-  const ab=await (await fetch(url)).arrayBuffer();this.buf=await AC.decodeAudioData(ab);
+  this.clearStems();const ab=await (await fetch(url)).arrayBuffer();return this.finishLoad(await AC.decodeAudioData(ab),name,meta)}
+ async finishLoad(buf,name,meta={}){this.buf=buf;
   if(this.fx){this.fxStop();this.q('fxon').classList.remove('on')}
   this._stop();this.playing=false;this.off=0;this.cuePt=0;this.loop=null;this.lastLoop=null;this.lin=null;this.loopN=0;this.cues=Array(8).fill(null);
   for(let i=0;i<8;i++)this.q('hc'+i).classList.remove('on');this.loopBtns();
@@ -351,7 +378,8 @@ const XF={smooth:x=>[Math.cos(x*Math.PI/2),Math.sin(x*Math.PI/2)],sharp:x=>[Math
 function xfApply(){const[a,b]=XF[xfCurve](cf.value/100);for(const k of'AB'){const d=decks[k];d.xf.gain.setTargetAtTime(d.assign=='L'?a:d.assign=='R'?b:1,AC.currentTime,.005)}}
 function strip(L){const d=decks[L],el=document.createElement('div');el.className='strip '+L;
  el.innerHTML=`<b class=sl>${L}</b><div class=kc></div><div class=fd><canvas class=vu width=16 height=120></canvas><input class=v type=range min=0 max=100 value=80 style="height:120px"></div>
- <button class=sm data-s=pfl>🎧 PFL</button><div class=row2>${['L','T','R'].map(a=>`<button class=sm data-a=${a}>${a=='L'?'A':a=='R'?'B':'THRU'}</button>`).join('')}</div>`;
+ <button class=sm data-s=pfl>🎧 PFL</button><div class=row2>${['L','T','R'].map(a=>`<button class=sm data-a=${a}>${a=='L'?'A':a=='R'?'B':'THRU'}</button>`).join('')}</div>
+ <details class=stv hidden><summary>🎚 STEMS</summary><div class=stvl></div></details>`;
  const kc=el.querySelector('.kc'),K=(l,mn,mx,v,cb)=>kc.appendChild(knob(l,mn,mx,v,cb));
  K('TRIM',-12,12,0,v=>d.trim.gain.value=Math.pow(10,v/20));K('HI',-24,12,0,v=>{d.ev.high=v;d.eq()});K('MID',-24,12,0,v=>{d.ev.mid=v;d.eq()});K('LOW',-24,12,0,v=>{d.ev.low=v;d.eq()});K('FILTER',-1,1,0,v=>d.setFilter(v));
  el.querySelector('.v').oninput=e=>d.chan.gain.value=e.target.value/100;
@@ -477,7 +505,7 @@ async function reload(){
  const keys=((await tx('readonly',s=>s.getAllKeys()))||[]).filter(k=>!String(k).startsWith('pad:'));
  const mm=Object.fromEntries(((await PL('readonly',s=>s.getAll(IDBKeyRange.bound('song:','song;',false,true))))||[]).map(m=>[m.n,m]));
  for(const k of keys)if(!mm[k]){const f=await tx('readonly',s=>s.get(k));if(!(f instanceof Blob))continue;mm[k]=await mkMeta(f,k);await PL('readwrite',s=>s.put(mm[k],'song:'+k))}
- songs=keys.filter(k=>mm[k]).map(k=>mm[k]).sort((a,b)=>a.title.localeCompare(b.title));
+ songs=[...keys.filter(k=>mm[k]).map(k=>mm[k]),...Object.values(mm).filter(m=>m.pkg)].sort((a,b)=>a.title.localeCompare(b.title));
  lists=((await PL('readonly',s=>s.getAll(IDBKeyRange.bound('pl:','pl;',false,true))))||[]).sort((a,b)=>a.name.localeCompare(b.name));
  if(view!='all'&&!lists.find(l=>l.id==view))view='all';
  Object.values(covU).forEach(u=>URL.revokeObjectURL(u));covU={};songs.forEach(m=>{if(m.cover)covU[m.n]=URL.createObjectURL(m.cover)});draw()}
@@ -491,10 +519,10 @@ function draw(){CH.innerHTML='';
  arr.forEach(m=>{const r=document.createElement('div');r.className='sr';
   r.innerHTML='<div class=cv>♪</div><div class=si><b></b><small></small></div><button class=ba>A</button><button class=bb>B</button><button>⋯</button>';
   if(covU[m.n]){r.firstChild.textContent='';r.firstChild.style.background='url('+covU[m.n]+') center/cover'}
-  r.querySelector('b').textContent=m.title;r.querySelector('small').textContent=m.artist||'Unknown artist';
+  r.querySelector('b').textContent=m.title;r.querySelector('small').textContent=(m.artist||'Unknown artist')+(m.pkg?'  ·  🎚 '+m.count+' stems':'');
   const bs=r.querySelectorAll('button');bs[0].onclick=()=>toDeck('A',m);bs[1].onclick=()=>toDeck('B',m);bs[2].onclick=()=>menu(m);LR.appendChild(r)})}
 LQ.oninput=draw;
-async function toDeck(k,m){const f=await tx('readonly',s=>s.get(m.n));if(!f)return;toast('Loading to deck '+k+'…');const u=URL.createObjectURL(f);
+async function toDeck(k,m){if(m.pkg)return loadPkg(k,m);const f=await tx('readonly',s=>s.get(m.n));if(!f)return;toast('Loading to deck '+k+'…');const u=URL.createObjectURL(f);
  try{await decks[k].load(u,m.n,{title:m.title,artist:m.artist,cover:m.cover?URL.createObjectURL(m.cover):''});decks[k].track=m;toast('Deck '+k+' ← '+m.title)}catch(e){toast('Couldn’t play that file')}URL.revokeObjectURL(u)}
 const savePl=l=>PL('readwrite',s=>s.put(l,'pl:'+l.id));
 async function newList(){const n=await ask('New playlist',{input:true,val:'Playlist '+(lists.length+1),ok:'Create'});if(!n)return null;
@@ -506,7 +534,7 @@ function menu(m){sheet(m.title,b=>{const cur=lists.find(l=>l.id==view);
  act(b,'✎ Edit info & cover',()=>edit(m));act(b,'＋ Add to playlist',()=>pick(m));
  if(cur)act(b,'− Remove from “'+cur.name+'”',async()=>{cur.songs=cur.songs.filter(n=>n!=m.n);await savePl(cur);SH.hidden=true;draw()});
  act(b,'🗑 Delete from library',async()=>{SH.hidden=true;if(!await ask('Delete “'+m.title+'” from your library?',{ok:'Delete'}))return;
-  await tx('readwrite',s=>s.delete(m.n));await PL('readwrite',s=>s.delete('song:'+m.n));for(const l of lists)if(l.songs.includes(m.n)){l.songs=l.songs.filter(n=>n!=m.n);await savePl(l)}await reload()})})}
+  await tx('readwrite',s=>s.delete(m.n));if(m.pkg)await PL('readwrite',s=>s.delete(m.n));await PL('readwrite',s=>s.delete('song:'+m.n));for(const l of lists)if(l.songs.includes(m.n)){l.songs=l.songs.filter(n=>n!=m.n);await savePl(l)}await reload()})})}
 function pick(m){sheet('Add to playlist',b=>{
  lists.forEach(l=>act(b,(l.songs.includes(m.n)?'✓ ':'')+l.name,async()=>{if(!l.songs.includes(m.n))l.songs.push(m.n);await savePl(l);SH.hidden=true;toast('Added to '+l.name);draw()}));
  act(b,'＋ New playlist',async()=>{SH.hidden=true;const l=await newList();if(l){l.songs.push(m.n);await savePl(l);draw()}})})}
@@ -535,4 +563,41 @@ au.onplay=()=>PP.textContent='⏸';au.onpause=au.onended=()=>PP.textContent='▶
 /* header REC mirrors the mixer REC (same recorder, usable from any tab) */
 (function(){const h=$('hrec'),r=$('recb'),sync=()=>{h.textContent=r.textContent;h.classList.toggle('on',r.classList.contains('on'))};
  new MutationObserver(sync).observe(r,{childList:true,characterData:true,subtree:true,attributes:true});h.onclick=()=>r.click();sync()})();
+/* ---- stem sets: pick a folder (or files), assign which file is which stem, load onto a deck ---- */
+const ROLES=['vocals','drums','bass','other','instrumental','guitar','piano','ignore'],AUD=/\.(wav|flac|mp3|m4a|ogg|aac)$/i;
+let roleMem={};try{roleMem=JSON.parse(localStorage.stemroles||'{}')}catch(e){}
+function guessRole(n){const s=n.toLowerCase(),tok=(s.match(/\([^)]*\)|\[[^\]]*\]/g)||[]).join(' ');   /* MVSEP style: Song_(Vocals)_model.wav */
+ const rules=t=>/instrum|karaoke|no[ _-]?vocal|backing|minus|accomp/.test(t)?'instrumental':/vocal|voice|vox|acapella|a cappella/.test(t)?'vocals':/drum|perc|kick|snare/.test(t)?'drums':/bass/.test(t)?'bass':/guitar/.test(t)?'guitar':/piano|keys/.test(t)?'piano':/other|rest|residual|melod/.test(t)?'other':null;
+ return(tok&&rules(tok))||rules(s)}
+function stemUI(files,folder){const rows=files.map(f=>({f,role:roleMem[f.name]||guessRole(f.name)||'ignore',mem:!!roleMem[f.name]}));
+ if(rows.some(r=>['drums','bass','other'].includes(r.role))){rows.forEach(r=>{if(r.role=='instrumental'&&!r.mem)r.role='ignore'})}   /* a full instrumental would double up the separate stems */
+ let cur=null,tok=0;const stopP=()=>{tok++;if(cur){cur.s.onended=null;try{cur.s.stop()}catch(e){}cur.b.textContent='▶';cur=null}};
+ sheet('Assign stems',b=>{const t=document.createElement('input');t.className='ti';t.value=folder||'Stems';t.placeholder='Song title';b.appendChild(t);
+  const hint=document.createElement('div');hint.className='mut';hint.style.fontSize='11px';hint.textContent='Tap ▶ to listen, then pick what each file is. “ignore” leaves a file out.';b.appendChild(hint);
+  rows.forEach(r=>{const w=document.createElement('div'),pv=document.createElement('button'),n=document.createElement('span'),sl=document.createElement('select');w.className='r';
+   pv.textContent='▶';pv.style.cssText='flex:none;width:42px;padding:9px 0';n.textContent=r.f.name;n.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+   pv.onclick=async()=>{const was=cur&&cur.b===pv;stopP();if(was)return;const my=tok;pv.textContent='…';
+    try{const buf=await AC.decodeAudioData(await r.f.arrayBuffer());if(my!==tok){pv.textContent='▶';return}AC.resume();const src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);src.onended=()=>{if(cur&&cur.s===src)stopP()};src.start();cur={s:src,b:pv};pv.textContent='■'}
+    catch(e){pv.textContent='▶';toast('Couldn’t play that file')}};
+   sl.className='ti';ROLES.forEach(x=>{const o=document.createElement('option');o.value=o.textContent=x;sl.appendChild(o)});sl.value=r.role;sl.onchange=()=>r.role=sl.value;w.append(pv,n,sl);b.appendChild(w)});
+  const chk=()=>{if(SH.hidden){stopP();SH.removeEventListener('click',chk)}};SH.addEventListener('click',chk);
+  const save=async k=>{const use=rows.filter(r=>r.role!='ignore');if(!use.length){toast('Assign at least one file');return}
+   stopP();rows.forEach(r=>roleMem[r.f.name]=r.role);try{localStorage.stemroles=JSON.stringify(roleMem)}catch(e){}
+   SH.hidden=true;toast('Saving to library…');
+   try{const m=await savePkg(use,t.value.trim()||folder||'Stems');toast('Saved “'+m.title+'” · '+use.length+' stems');if(k)await toDeck(k,m)}catch(e){toast('Couldn’t save: '+((e&&e.message)||e))}};
+  act(b,'💾 Save to library',()=>save(null),'on');act(b,'Save & load on Deck A',()=>save('A'));act(b,'Save & load on Deck B',()=>save('B'))})}
+/* a saved stem set = one library "song": audio lives in the package record, title/artist/cover in the normal song record (so edit, playlists and delete just work) */
+async function savePkg(use,title){const n='pkg:'+Date.now().toString(36),stems=use.map(r=>({role:r.role,name:r.f.name,blob:r.f}));
+ await PL('readwrite',s=>s.put({stems},n));const m={n,title,artist:'',cover:null,pkg:true,count:stems.length};
+ await PL('readwrite',s=>s.put(m,'song:'+n));await reload();return m}
+async function loadPkg(k,m){const p=await PL('readonly',s=>s.get(m.n));if(!p){toast('That stem package is missing');return}toast('Loading stems onto deck '+k+'…');
+ try{await decks[k].loadStems(p.stems.map(x=>({blob:x.blob,role:x.role,name:x.name})),m.title,{artist:m.artist,cover:m.cover?URL.createObjectURL(m.cover):''});decks[k].track=m;toast('Deck '+k+' ← '+m.title+' ('+p.stems.length+' stems)')}
+ catch(e){toast('Couldn’t load that package')}}
+function pickStems(list){const files=[...list].filter(f=>AUD.test(f.name));if(!files.length){toast('No audio files found');return}
+ const g=new Map();files.forEach(f=>{const p=(f.webkitRelativePath||'').split('/'),d=p.length>1?p.slice(0,-1).join('/'):'';if(!g.has(d))g.set(d,[]);g.get(d).push(f)});
+ const open=(d,l)=>stemUI(l.sort((a,b)=>a.name.localeCompare(b.name)),d.split('/').pop()||'Stems');
+ if(g.size==1)return open(...[...g][0]);
+ sheet('Choose a folder',b=>[...g].sort().forEach(([d,l])=>act(b,'📁 '+(d.split('/').pop()||'files')+'  ('+l.length+' files)',()=>open(d,l))))}
+$('lstem').onclick=()=>sheet('Load stems',b=>{act(b,'📁 Pick a folder',()=>{SH.hidden=true;$('sdir').value='';$('sdir').click()});act(b,'🎵 Pick files (select several)',()=>{SH.hidden=true;$('sfil').value='';$('sfil').click()})});
+$('sdir').onchange=e=>pickStems(e.target.files);$('sfil').onchange=e=>pickStems(e.target.files);
 </script></body></html>
