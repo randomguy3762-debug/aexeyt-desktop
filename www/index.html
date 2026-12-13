@@ -89,9 +89,114 @@ select{background:var(--c2);color:var(--tx);border:1px solid var(--ln);border-ra
 .stp{display:flex;align-items:center;gap:8px;margin:2px 0 6px}.stb{display:flex;gap:6px;flex-wrap:wrap;flex:1}.stb .sm{border:1px solid var(--sc);color:var(--sc);background:transparent;padding:6px 10px}.stb .sm.on{background:var(--sc);color:#05080c}
 .stv{width:92%;font-size:11px;color:var(--mut)}.stv summary{cursor:pointer;padding:7px;background:#161b25;border:1px solid var(--ln);border-radius:9px;text-align:center;list-style:none;font-weight:700;color:var(--tx)}.stv summary::-webkit-details-marker{display:none}
 .stvl{display:flex;flex-direction:column;gap:6px;padding:8px 2px 2px}.stvl label{display:flex;align-items:center;gap:5px}.stvl span{width:54px;color:var(--sc);font-weight:700;font-size:10px}.stvl input{flex:1;min-width:0;accent-color:var(--sc)}.stvl em{width:34px;font-style:normal;text-align:right}
+
+/* ================================================================== */
+/*  PRO THEME  -  classic black deck. Everything lives under .theme-pro */
+/*  (remove the class from <body> and the original look comes back)    */
+/* ================================================================== */
+.pw{display:contents}.sheen{display:none}
+body.theme-pro{--bg:#050506;--card:#0e0e10;--card2:#1b1b1e;--ln:#2a2a2e;--tx:#e8e8ea;--mut:#8d8d95;--led:#ffa21a;--ac:linear-gradient(135deg,#ffb54a,#ff7a00);
+ background:#050506 radial-gradient(ellipse 80% 50% at 50% -8%,#222226,transparent 70%);font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+.theme-pro header{background:linear-gradient(#1a1a1d,#0a0a0b);border-bottom:1px solid #000;box-shadow:0 1px 0 #ffffff12,0 8px 20px #000;padding:8px 16px}
+.theme-pro header b{color:#d8d8dc;text-shadow:0 1px 0 #000}
+.theme-pro .tabs{background:#050506;border:1px solid #000;border-radius:6px;box-shadow:inset 0 2px 6px #000,0 1px 0 #ffffff14;padding:3px}
+.theme-pro .tabs button{box-shadow:none;background:none;border:0;border-radius:4px;color:#8d8d95;text-shadow:none}
+.theme-pro .tabs button.on{background:linear-gradient(#34343a,#1b1b1e);color:#fff;box-shadow:inset 0 1px 0 #ffffff26,inset 0 -2px 0 var(--led),0 1px 0 #000}
+/* faceplates: brushed black aluminium + four screws */
+.theme-pro .deck,.theme-pro #mix{border:1px solid #000;border-radius:10px;padding:24px 22px;
+ background:radial-gradient(circle at 15px 15px,#9c9ca0 0 1.5px,#303034 2.6px 4px,transparent 4.6px),radial-gradient(circle at calc(100% - 15px) 15px,#9c9ca0 0 1.5px,#303034 2.6px 4px,transparent 4.6px),
+  radial-gradient(circle at 15px calc(100% - 15px),#9c9ca0 0 1.5px,#303034 2.6px 4px,transparent 4.6px),radial-gradient(circle at calc(100% - 15px) calc(100% - 15px),#9c9ca0 0 1.5px,#303034 2.6px 4px,transparent 4.6px),
+  repeating-linear-gradient(90deg,#ffffff07 0 1px,transparent 1px 3px),linear-gradient(180deg,#1d1d20,#0c0c0d 35%,#070708);
+ box-shadow:inset 0 1px 0 #ffffff1f,inset 0 0 0 1px #161618,0 14px 34px #000}
+.theme-pro .deck{--c:#3aa0ff}.theme-pro .deck.B{--c:#ffa21a}.theme-pro .strip{--c:#3aa0ff}.theme-pro .strip.B{--c:#ffa21a}
+.theme-pro .mut,.theme-pro .sec>b,.theme-pro .kn,.theme-pro .stp>.mut{color:#a9a9b0;text-transform:uppercase;letter-spacing:.14em;text-shadow:0 1px 0 #000}
+/* LCD read-out */
+.theme-pro .top{background:linear-gradient(#010101,#0b0b0c);border:1px solid #000;border-radius:5px;padding:9px 14px;box-shadow:inset 0 2px 12px #000,0 1px 0 #ffffff16;font-family:Consolas,'Lucida Console','Courier New',monospace;color:#ffb21a;text-shadow:0 0 9px #ff8a0077}
+.theme-pro .top em{color:#ececee;text-shadow:none}.theme-pro .top .mut{color:#8d8d95}
+.theme-pro .top [data-k=bpm],.theme-pro .top [data-k=time]{font-size:19px;font-weight:700;letter-spacing:.03em}
+.theme-pro .bd{background:#000;color:var(--c);border:1px solid var(--c);border-radius:3px;box-shadow:0 0 10px -2px var(--c),inset 0 0 6px #000;text-shadow:0 0 8px var(--c)}
+.theme-pro .kyb{color:#7dffb0;text-shadow:0 0 8px #27ff7a66}
+.theme-pro canvas{background:#000;border:1px solid #000;border-radius:4px;box-shadow:inset 0 0 0 1px #1d1d20,inset 0 0 16px #000,0 1px 0 #ffffff12;margin:12px 0}
+.theme-pro .vu{border-radius:2px;margin:0}
+/* ---------- turntable section ---------- */
+.theme-pro .main{display:grid;grid-template-columns:1fr 74px;grid-template-areas:"pl tp" "cl tp";gap:16px 14px;align-items:start}
+.theme-pro .main>.pw{grid-area:pl;justify-self:center}.theme-pro .main>.col{grid-area:cl;flex-direction:row;gap:10px;width:100%}.theme-pro .main>.tempo{grid-area:tp}
+.theme-pro .pw{display:block;position:relative;width:min(100%,310px);aspect-ratio:1;border-radius:50%;padding:5%;
+ background:conic-gradient(from 25deg,#66666b,#1b1b1d 13%,#77777c 26%,#19191b 38%,#69696e 51%,#1b1b1d 63%,#77777c 76%,#19191b 88%,#66666b);
+ box-shadow:0 0 0 2px #000,0 0 0 5px #1c1c1f,0 16px 34px #000,inset 0 0 14px #000}
+.theme-pro .pw::before{content:"";position:absolute;inset:1.4%;border-radius:50%;background:repeating-conic-gradient(#050505 0 1.1deg,#9d9da3 1.1deg 2.6deg);opacity:.9}
+.theme-pro .plat{width:100%;height:100%;position:relative;border-radius:50%;background:
+  repeating-radial-gradient(circle at 50% 50%,#0000 0 1.1px,#ffffff0b 1.1px 1.5px),
+  radial-gradient(circle at 50% 50%,#000 0 36%,#0e0e10 36.4% 38%,#040405 38.4% 55%,#19191b 55.3% 56%,#040405 56.3% 74%,#18181a 74.3% 75%,#040405 75.3% 93%,#121214 93.4% 100%);
+ box-shadow:0 0 0 1px #000,inset 0 0 22px #000}
+.theme-pro .plat:after{content:"AEXEYT\A 33⅓ RPM";white-space:pre;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9%;text-align:center;font:700 8px/1.3 Arial,sans-serif;letter-spacing:.16em;color:#f1e9d8;
+ inset:33%;border:1px solid #000;box-shadow:0 0 0 2px #0a0a0a;
+ background-image:var(--cov,none),radial-gradient(circle,#000 0 7%,transparent 7.5%),conic-gradient(from 0deg,#b3271c 0 25%,#16161a 25% 50%,#b3271c 50% 75%,#16161a 75% 100%);background-size:cover,100% 100%,100% 100%;background-position:center;background-repeat:no-repeat;background-color:#111}
+.theme-pro .plat.cov:after{content:"";}
+.theme-pro .plat i{top:2.2%;width:3px;height:6.5%;margin-left:-1.5px;background:#ffa21a;box-shadow:0 0 7px #ffa21a;border-radius:2px}
+.theme-pro .sheen{display:block;position:absolute;inset:5%;border-radius:50%;pointer-events:none;
+ background:conic-gradient(from 38deg,transparent 0 6%,#ffffff26 10%,transparent 17% 53%,#ffffff1c 57%,transparent 64%)}
+.theme-pro .sheen::after{content:"";position:absolute;left:50%;top:50%;width:3.6%;height:3.6%;margin:-1.8% 0 0 -1.8%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a2a2a8 45%,#333);box-shadow:0 1px 3px #000}
+/* ---------- keys / buttons ---------- */
+.theme-pro button{background:linear-gradient(#303034,#19191b 55%,#101011);border:1px solid #000;border-radius:5px;color:#cfcfd4;text-transform:uppercase;letter-spacing:.09em;font-weight:700;text-shadow:0 1px 0 #000;
+ box-shadow:inset 0 1px 0 #ffffff24,inset 0 -2px 0 #00000090,0 2px 0 #000,0 4px 7px #000a;transition:transform .05s,box-shadow .05s,filter .1s}
+.theme-pro button:active{transform:translateY(2px);filter:none;box-shadow:inset 0 2px 5px #000,0 0 0 #000}
+.theme-pro button.on{color:#fff;background:linear-gradient(#3b3b40,#1d1d20);border-color:#000;box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -3px 0 var(--led),0 2px 0 #000,0 0 14px -3px var(--led),0 4px 7px #000a;text-shadow:0 0 8px var(--led)}
+.theme-pro .sm{border-radius:4px!important;font-size:10.5px!important;letter-spacing:.08em}
+.theme-pro .row{gap:7px;margin-top:11px}.theme-pro .row2{gap:6px}
+.theme-pro .col button{height:56px;font-size:14px;border-radius:6px;letter-spacing:.14em}
+.theme-pro [data-k=cue]{--led:#ff6a1a;color:#ffb27a}.theme-pro [data-k=play]{--led:#25e07a;color:#9dffc4}.theme-pro [data-k=sync]{--led:#3aa0ff;color:#a8d4ff}
+.theme-pro [data-k=play].on{background:linear-gradient(#2a3d32,#14211a)}
+.theme-pro [data-k=lin],.theme-pro [data-k=lout],.theme-pro [data-k=lexit]{--led:#ff3b30}
+.theme-pro #recb,.theme-pro #hrec{--led:#ff2d2d}.theme-pro #hrec.on,.theme-pro #recb.on{background:linear-gradient(#5a1414,#2a0a0a);color:#fff}
+/* hot-cue rubber pads: each one has its own backlight */
+.theme-pro [data-k^=hc]{height:40px;border-radius:6px!important;background:linear-gradient(#1c1c1f,#0b0b0c);box-shadow:inset 0 1px 0 #ffffff14,inset 0 0 0 1px #000,0 3px 0 #000,0 5px 8px #000a;color:#8d8d95}
+.theme-pro [data-k^=hc].on{color:#fff;background:linear-gradient(#0000002e,#0000008c),linear-gradient(var(--pc),var(--pc));box-shadow:inset 0 1px 0 #ffffff55,0 0 16px -2px var(--pc),0 3px 0 #000}
+.theme-pro [data-k=hc0]{--pc:#ff3b30}.theme-pro [data-k=hc1]{--pc:#ff7a00}.theme-pro [data-k=hc2]{--pc:#ffd400}.theme-pro [data-k=hc3]{--pc:#2be07a}
+.theme-pro [data-k=hc4]{--pc:#19d3da}.theme-pro [data-k=hc5]{--pc:#2f8cff}.theme-pro [data-k=hc6]{--pc:#a35bff}.theme-pro [data-k=hc7]{--pc:#ff4fa3}
+/* real toggle switches (metal lever + LED) */
+.theme-pro .tg{position:relative;padding-top:30px!important;min-height:50px}
+.theme-pro .tg::before{content:"";position:absolute;top:7px;left:50%;width:13px;height:18px;margin-left:-6.5px;border-radius:3px 3px 6px 6px;background:linear-gradient(90deg,#7c7c82,#f2f2f4 45%,#85858b);box-shadow:0 0 0 3px #050505,0 0 0 4px #3a3a3f,0 3px 4px #000;transform:translateY(4px) scaleY(.62);transform-origin:50% 100%;transition:transform .09s}
+.theme-pro .tg.on::before{transform:translateY(-1px) scaleY(1)}
+.theme-pro .tg::after{content:"";position:absolute;top:5px;right:8px;width:6px;height:6px;border-radius:50%;background:#2a1305;box-shadow:inset 0 1px 1px #000}
+.theme-pro .tg.on::after{background:var(--led);box-shadow:0 0 9px 2px var(--led)}
+/* ---------- knobs: knurled rubber, white pointer, scale ticks ---------- */
+.theme-pro .kd{width:48px;height:48px;isolation:isolate;border:0;background:repeating-conic-gradient(#2c2c30 0 5deg,#0c0c0d 5deg 10deg);box-shadow:0 0 0 1px #000,0 5px 9px #000,inset 0 1px 0 #ffffff22}
+.theme-pro .kd::before{content:"";position:absolute;inset:11%;border-radius:50%;background:radial-gradient(circle at 36% 28%,#4b4b50,#1a1a1c 55%,#08080a);box-shadow:inset 0 1px 0 #ffffff26,0 1px 3px #000}
+.theme-pro .kd::after{content:"";position:absolute;inset:-9px;border-radius:50%;z-index:-1;background:conic-gradient(from -135deg,#9a9a9f 0deg 1.6deg,transparent 1.6deg 27deg,#9a9a9f 27deg 28.6deg,transparent 28.6deg 54deg,#9a9a9f 54deg 55.6deg,transparent 55.6deg 81deg,#9a9a9f 81deg 82.6deg,transparent 82.6deg 108deg,#9a9a9f 108deg 109.6deg,transparent 109.6deg 135deg,#9a9a9f 135deg 136.6deg,transparent 136.6deg 162deg,#9a9a9f 162deg 163.6deg,transparent 163.6deg 189deg,#9a9a9f 189deg 190.6deg,transparent 190.6deg 216deg,#9a9a9f 216deg 217.6deg,transparent 217.6deg 243deg,#9a9a9f 243deg 244.6deg,transparent 244.6deg 270deg,#9a9a9f 270deg 271.6deg,transparent 271.6deg 360deg)}
+.theme-pro .kd i{background:#fff;width:3px;height:14px;top:4px;box-shadow:0 0 6px #fff9;transform-origin:50% 20px}
+.theme-pro .kn{gap:9px;font-size:9px}.theme-pro .kc{gap:14px}
+/* ---------- faders ---------- */
+.theme-pro input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;accent-color:auto;height:30px}
+.theme-pro input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(#000,#18181a 60%,#050506);box-shadow:inset 0 2px 4px #000,0 1px 0 #ffffff1c}
+.theme-pro input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:22px;margin-top:-7px;border-radius:3px;border:1px solid #000;
+ background:linear-gradient(#e9e9ec,#e9e9ec) center/2px 70% no-repeat,linear-gradient(#58585e,#232326 50%,#0e0e10);box-shadow:inset 0 1px 0 #ffffff55,0 3px 6px #000,0 0 0 1px #000}
+.theme-pro input.v[type=range]{writing-mode:vertical-lr;direction:rtl;width:42px!important;height:130px;
+ background:repeating-linear-gradient(0deg,#6e6e74 0 1px,transparent 1px 13px) left center/7px 100% no-repeat,repeating-linear-gradient(0deg,#6e6e74 0 1px,transparent 1px 13px) right center/7px 100% no-repeat}
+.theme-pro input.v[type=range]::-webkit-slider-runnable-track{width:8px;height:100%}
+.theme-pro input.v[type=range]::-webkit-slider-thumb{width:34px;height:20px;margin-top:0;margin-left:-13px;background:linear-gradient(#e9e9ec,#e9e9ec) center/70% 2px no-repeat,linear-gradient(90deg,#58585e,#232326 50%,#0e0e10)}
+.theme-pro [data-k=tempo].v{height:250px}.theme-pro .fd .v{height:150px}
+.theme-pro #cf{height:34px;background:repeating-linear-gradient(90deg,#6e6e74 0 1px,transparent 1px 16px) center top/100% 6px no-repeat,repeating-linear-gradient(90deg,#6e6e74 0 1px,transparent 1px 16px) center bottom/100% 6px no-repeat}
+.theme-pro #cf::-webkit-slider-thumb{width:46px;height:26px;margin-top:-9px;background:linear-gradient(90deg,#e9e9ec,#e9e9ec) center/2px 74% no-repeat,linear-gradient(#58585e,#232326 50%,#0e0e10)}
+/* ---------- mixer ---------- */
+.theme-pro .strip{background:linear-gradient(#0a0a0b,#111113);border:1px solid #000;border-radius:6px;box-shadow:inset 0 0 0 1px #1d1d20,inset 0 10px 18px #00000090;padding:12px 4px}
+.theme-pro .strip .sl{font-size:17px;text-shadow:0 0 10px var(--c)}
+.theme-pro .sec{border-top:1px solid #000;box-shadow:0 -1px 0 #ffffff12;padding-top:12px}
+.theme-pro select{background:#050506;border:1px solid #000;box-shadow:inset 0 2px 5px #000,0 1px 0 #ffffff14;color:#dcdce0;border-radius:4px;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+.theme-pro .row2:has(>[data-a]){background:#050506;padding:4px;border-radius:6px;box-shadow:inset 0 2px 6px #000,0 1px 0 #ffffff14}
+.theme-pro .stv summary{background:linear-gradient(#26262a,#141416);border:1px solid #000;border-radius:4px;box-shadow:inset 0 1px 0 #ffffff1f;text-transform:uppercase;letter-spacing:.12em}
+.theme-pro .stb .sm{border-radius:4px!important;background:#0a0a0b;box-shadow:inset 0 0 0 1px var(--sc),0 2px 0 #000}.theme-pro .stb .sm.on{background:var(--sc);color:#05080c;text-shadow:none;box-shadow:0 0 14px -2px var(--sc),0 2px 0 #000}
+.theme-pro .pad{border:1px solid #000;background:#000;border-radius:5px;box-shadow:inset 0 2px 10px #000,0 1px 0 #ffffff14}
+.theme-pro #wstrip{background:linear-gradient(#17171a,#0a0a0b);border:1px solid #000;border-radius:8px;box-shadow:inset 0 1px 0 #ffffff1c,0 -10px 24px #000b}
+.theme-pro #wstrip canvas{margin:0}
+/* ---------- pads / library inherit the hardware feel ---------- */
+.theme-pro .dp{background:linear-gradient(#222225,#0d0d0f);border:1px solid #000;border-radius:8px;box-shadow:inset 0 1px 0 #ffffff1c,0 3px 0 #000,0 7px 12px #000a}
+.theme-pro .dp.hit{background:var(--ac);box-shadow:0 0 28px #ff8a00bb,0 3px 0 #000}
+.theme-pro .mb{background:linear-gradient(#1b1b1e,#0c0c0d);border:1px solid #000}.theme-pro #toast{background:#000;border:1px solid #2a2a2e;color:#ffb21a}
+.theme-pro .cv{border-radius:4px}.theme-pro .ti,.theme-pro #lq,.theme-pro #mi{background:#050506;border:1px solid #000;box-shadow:inset 0 2px 6px #000,0 1px 0 #ffffff14;border-radius:4px}
 </style></head><body>
 <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#fb7a3c"/></linearGradient></defs><rect width="1024" height="1024" rx="230" fill="#0b0d12"/><circle cx="512" cy="512" r="330" fill="none" stroke="url(#hg)" stroke-width="72"/><circle cx="512" cy="512" r="275" fill="none" stroke="#ffffff1c" stroke-width="6"/><path d="M360 690L512 340L664 690M415 575H609" fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<b>AEXEYT</b><div class="tabs"><button class="on" data-v="dj">DJ</button><button data-v="p">PADS</button><button data-v="l">LIBRARY</button></div><button id="hrec" title="Record the master mix">● REC</button></header>
+<b>AEXEYT</b><div class="tabs"><button class="on" data-v="dj">DJ</button><button data-v="p">PADS</button><button data-v="l">LIBRARY</button></div><button id="themebtn" class="sm" title="Switch theme (Alt+T)">THEME: CLASSIC</button><button id="hrec" title="Record the master mix">● REC</button></header>
 <section id="vDJ"><div id="app"><div class="deck A" id="deckA"></div><div id="mix"></div><div class="deck B" id="deckB"></div></div>
 <div id="wstrip"><div id="wz"><button id="zo" title="Zoom out">−</button><button id="zi" title="Zoom in">＋</button></div><canvas id="wsA"></canvas><canvas id="wsB"></canvas></div></section>
 <section id="vP" hidden><div class="r"><select id="psel"></select><button id="prn" class="ed sm" aria-label="Rename preset">✎</button><button id="pdl" class="ed sm" aria-label="Delete preset">🗑</button></div>
@@ -172,7 +277,7 @@ const sb=(k,t)=>`<button class=sm data-k=${k}>${t}</button>`;
 const tpl=L=>`<div class="top"><span><b class=bd>${L}</b><em data-k=title class=mut>Load from Library</em></span><span data-k=key class=kyb>—</span><span data-k=bpm>— BPM</span><span data-k=time>0:00</span></div>
 <canvas data-k=wave></canvas>
 <div class=stp data-k=stempanel hidden><span class=mut style="font-size:11px">STEMS</span><span class=stb data-k=stbtns></span>${sb('stfull','ALL')}</div>
-<div class=main><div class=plat data-k=plat><i></i></div>
+<div class=main><div class=pw><div class=plat data-k=plat><i></i></div><div class=sheen></div></div>
  <div class=col><button data-k=cue>CUE</button><button data-k=play>▶ PLAY</button><button data-k=sync>SYNC</button></div>
  <div class=tempo>${sb('range','±16%')}<input class=v type=range min=-16 max=16 step=.1 value=0 data-k=tempo><span data-k=pct>0.0%</span><div class=row2>${sb('bm','BEND −')}${sb('bp','BEND +')}</div>${sb('klock','🔑 KEY')}</div></div>
 <div class=row>${sb('kd','♭')}<span class=ks data-k=kshift>0</span>${sb('ku','♯')}${sb('ksync','KEY SYNC')}</div>
@@ -600,4 +705,20 @@ function pickStems(list){const files=[...list].filter(f=>AUD.test(f.name));if(!f
  sheet('Choose a folder',b=>[...g].sort().forEach(([d,l])=>act(b,'📁 '+(d.split('/').pop()||'files')+'  ('+l.length+' files)',()=>open(d,l))))}
 $('lstem').onclick=()=>sheet('Load stems',b=>{act(b,'📁 Pick a folder',()=>{SH.hidden=true;$('sdir').value='';$('sdir').click()});act(b,'🎵 Pick files (select several)',()=>{SH.hidden=true;$('sfil').value='';$('sfil').click()})});
 $('sdir').onchange=e=>pickStems(e.target.files);$('sfil').onchange=e=>pickStems(e.target.files);
+
+/* ---- pro theme helpers (safe to drop together with the CSS block) ---- */
+(function(){const PRO={A:'#3aa0ff',B:'#ffa21a'},CLS={A:'#22d3ee',B:'#fb7a3c'};
+ const apply=on=>{document.body.classList.toggle('theme-pro',on);for(const L of 'AB')decks[L].col=(on?PRO:CLS)[L];decks.A.ld=decks.B.ld=0};
+ const tg=['jog','quant','klock','fxon','kl','km','kh','vcut','vonly'];
+ for(const L of 'AB'){const d=decks[L];tg.forEach(k=>{const b=d.q(k);if(b)b.classList.add('tg')});
+  const p=d.q('plat'),sync=()=>p.classList.toggle('cov',(p.style.getPropertyValue('--cov')||'none').trim()!=='none');
+  new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['style']});sync()}
+ document.querySelectorAll('[data-s=pfl],#limb,#xfc,#amb').forEach(b=>b.classList.add('tg'));
+ const btn=document.getElementById('themebtn'),KEY='aexeytTheme';
+ const set=on=>{apply(on);btn.textContent='THEME: '+(on?'PRO':'CLASSIC');btn.classList.toggle('on',on);try{localStorage[KEY]=on?'pro':'classic'}catch(e){};dispatchEvent(new Event('resize'))};
+ btn.onclick=()=>set(!document.body.classList.contains('theme-pro'));
+ let saved='classic';try{saved=localStorage[KEY]||'classic'}catch(e){}
+ set(saved==='pro');
+ addEventListener('keydown',e=>{if(e.altKey&&e.key.toLowerCase()=='t'){e.preventDefault();set(!document.body.classList.contains('theme-pro'))}});   /* Alt+T = compare with the classic look */
+})();
 </script></body></html>
